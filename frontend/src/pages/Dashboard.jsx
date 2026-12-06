@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../contexts/LanguageContext';
 import './Dashboard.css';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export default function Dashboard() {
   const { t } = useLanguage();
@@ -18,9 +19,9 @@ export default function Dashboard() {
         const token = await getToken();
         const headers = { Authorization: `Bearer ${token}` };
         const [productsRes, ordersRes, schemesRes] = await Promise.all([
-          fetch('/api/products/my-products', { headers }),
-          fetch('/api/orders/received', { headers }),
-          fetch('/api/schemes')
+          fetch(`${API_URL}/api/products/my-products`, { headers }),
+          fetch(`${API_URL}/api/orders/received`, { headers }),
+          fetch(`${API_URL}/api/schemes`)
         ]);
         const products = await productsRes.json();
         const orders = await ordersRes.json();

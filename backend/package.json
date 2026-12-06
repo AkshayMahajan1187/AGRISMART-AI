@@ -13,19 +13,11 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@clerk/backend": "^3.3.0",
     "@clerk/clerk-sdk-node": "^4.13.23",
-    "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.97.0",
-    "axios": "^1.13.5",
-    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^4.22.1",
-    "mongoose": "^9.2.1",
-    "multer": "^2.1.1",
-    "node-fetch": "^3.3.2",
-    "openai": "^6.32.0",
-    "svix": "^1.86.0"
+    "node-fetch": "^3.3.2"
   }
 }

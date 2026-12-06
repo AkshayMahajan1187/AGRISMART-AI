@@ -1,22 +1,22 @@
 // routes/clerk.js
 import express from 'express';
 import supabase from '../config/supabase.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // Simple endpoint to save user data
-router.post('/save-user', async (req, res) => {
-  console.log('\n📝 Save User Request Received');
-  console.log('Body:', req.body);
-  
+// The user ID comes from the verified token, never from the request body.
+router.post('/save-user', requireAuth, async (req, res) => {
   try {
-    const { clerkId, email, firstName, lastName, profileImage } = req.body;
+    const clerkId = req.auth.userId;
+    const { email, firstName, lastName, profileImage } = req.body;
     
     // Validate required fields
-    if (!clerkId || !email) {
-      return res.status(400).json({ 
-        success: false, 
-        error: 'clerkId and email are required' 
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        error: 'email is required'
       });
     }
 
@@ -27,7 +27,7 @@ router.post('/save-user', async (req, res) => {
       .from('users')
       .select('*')
       .eq('clerk_id', clerkId)
-      .single();
+      .maybeSingle();
 
     let result;
 
@@ -80,9 +80,9 @@ router.post('/save-user', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Error saving user:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error.message 
+    res.status(500).json({
+      success: false,
+      error: 'Failed to save user'
     });
   }
 });

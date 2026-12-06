@@ -93,7 +93,7 @@ export default function SoybeanAnalyzer() {
 
     try {
       const response = await axios.post(
-        `http://127.0.0.1:5001${currentEndpoint.endpoint}`,
+        `${import.meta.env.VITE_ML_API_URL || "http://127.0.0.1:5001"}${currentEndpoint.endpoint}`,
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );

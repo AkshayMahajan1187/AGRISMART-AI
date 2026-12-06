@@ -1,6 +1,6 @@
 import express from 'express';
 import supabase from '../config/supabase.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
 });
 
 // Admin only: create scheme
-router.post('/', requireAuth, async (req, res) => {
+router.post('/', requireAuth, requireAdmin, async (req, res) => {
   // optional: check user role = admin (see note below)
   const { scheme_name, description, eligibility, benefits, application_link, last_date } = req.body;
   const { data, error } = await supabase
@@ -24,7 +24,7 @@ router.post('/', requireAuth, async (req, res) => {
 });
 
 // Admin only: update scheme
-router.put('/:id', requireAuth, async (req, res) => {
+router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
   const { id } = req.params;
   const updates = req.body;
   const { data, error } = await supabase
@@ -37,7 +37,7 @@ router.put('/:id', requireAuth, async (req, res) => {
 });
 
 // Admin only: delete scheme
-router.delete('/:id', requireAuth, async (req, res) => {
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { error } = await supabase.from('schemes').delete().eq('id', id);
   if (error) return res.status(400).json({ error: error.message });

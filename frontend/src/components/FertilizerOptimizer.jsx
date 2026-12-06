@@ -34,7 +34,7 @@ export default function FertilizerOptimizer() {
   const [selectedCrop, setSelectedCrop] = useState(null);
 
   const OPENWEATHER_API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
-  const API_BASE_URL = "http://127.0.0.1:5001";
+  const API_BASE_URL = import.meta.env.VITE_ML_API_URL || "http://127.0.0.1:5001";
 
   // Helper to force re‑translation of dynamic option labels in render
   const getSoilOptions = () => [

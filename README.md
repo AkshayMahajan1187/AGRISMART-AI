@@ -1,83 +1,105 @@
-#  Smart Farming Assistant
+# AgriSmart AI
 
-An AI-powered agriculture platform that helps farmers improve crop productivity through seed damage detection, crop recommendations, fertilizer suggestions, weather insights, and a farmer marketplace.
+An AI-assisted farming advisor for smallholder farmers. It checks soybean seed quality from a photo, recommends crops for a field, plans fertilizer within a budget, and answers farming questions, in English, Hindi and Marathi.
 
-Project Demo : https://drive.google.com/file/d/1xBT2KZPwgudBqCvWbBTdpPyJn5dPVM1w/view?usp=drivesdk
+Project demo: https://drive.google.com/file/d/1xBT2KZPwgudBqCvWbBTdpPyJn5dPVM1w/view?usp=drivesdk
 
-Features ->
+## Features
 
-1. Seed Damage & Pest Detection
+| Feature | How it works |
+|---|---|
+| **Seed quality detection** | Upload soybean photos. An EfficientNet-B0 model (PyTorch) sorts each seed into 5 classes (intact, broken, immature, skin-damaged, spotted), gives a quality grade, and can show a Grad-CAM heatmap of what the model looked at. Single and batch upload. |
+| **Crop recommendation** | A gradient-boosting model ranks 40 crops from soil N, P, K, pH, temperature and rainfall, then adjusts the ranking for crop rotation (previous crop) and season. |
+| **Fertilizer budget planner** | Works out the N, P and K shortfall for a crop and picks a fertilizer mix (Urea, DAP, MOP and others) that fits the farmer's budget and field size. Rule-based. |
+| **Farming chatbot** | Google Gemini with an agriculture-focused system prompt. |
+| **Weather** | Current conditions and forecast from OpenWeatherMap, with farming tips. |
+| **Government schemes** | List of central and state schemes with links to apply. |
+| **Marketplace** (basic) | Farmers list produce, buyers place orders, and sellers update order status. |
+| **Multi-language** | English, Hindi and Marathi. |
 
-* Upload soybean seed images for analysis.
-* Detect damaged seeds and pest infestations using AI.
-* Display severity analysis with visual charts.
-* Download inspection reports in CSV format.
+## Architecture
 
-2 .  Crop Recommendation System
+```
+React (Vite) frontend
+   ├── Node/Express API ── Supabase (Postgres)      users, products, orders, schemes
+   │       └── Clerk (auth), Gemini (chatbot)
+   └── Flask ML service                             seed model, crop model, fertilizer planner
+```
 
-* Suggest suitable crops based on:
+| Part | Stack |
+|---|---|
+| Frontend | React 18, Vite, React Router, Recharts, Framer Motion, Clerk |
+| Backend | Node.js, Express, Supabase, Clerk token verification |
+| ML service | Python, Flask, PyTorch/torchvision, scikit-learn, OpenCV |
 
-  * Nitrogen (N)
-  * Phosphorus (P)
-  * Potassium (K)
-  * Temperature
-  * Humidity
-  * Soil pH
-  * Rainfall
+## Model results
 
-3. AI Farming Assistant
+| Model | Result | Notes |
+|---|---|---|
+| Seed quality (EfficientNet-B0) | **97.2% accuracy** on the 5,529-image dataset (per class: 94–99%) | Measured on the full dataset, most of which was also used for training, so this is an optimistic estimate. A clean held-out test is planned (see Future work). |
+| Crop recommendation (Gradient Boosting) | Not measured | The training and test CSVs are not in this repo yet. |
+| Fertilizer planner | Rule-based | The included `data_core.csv` could not be learned (a fresh Random Forest gets ~15% with 5-fold cross-validation, same as guessing), so the app uses agronomic rules instead of a trained model. |
 
-* Integrated Gemini API for intelligent agricultural guidance.
-* Answers farming-related queries.
-* Provides recommendations and best practices.
+### What the seed model looks at (Grad-CAM)
 
-4.   Real-Time Weather Monitoring
+Each pair shows a seed and its Grad-CAM heatmap; red marks the regions that drove the prediction. Rows, top to bottom: broken, immature, intact, skin-damaged, spotted.
 
-* Integrated OpenWeatherMap API.
-* Displays current weather conditions.
-* Helps farmers make informed agricultural decisions.
+<img src="docs/gradcam_examples.jpg" alt="Grad-CAM heatmaps on soybean seeds" width="600">
 
-5.   Authentication & Security
+The model focuses on the defect itself: the crack on broken seeds, the purple patches on spotted seeds, the wrinkled coat on skin-damaged seeds. In the one wrong prediction shown (4th row, right: skin-damaged predicted as broken), the heat sits on a patch where the coat is torn and the inside shows, which explains the mix-up.
 
-* Secure user registration and login.
-* Protected routes and user-specific data access.
+## Running it locally
 
-6.  Farmer Marketplace
+You need Node.js 18+, Python 3.10+, and accounts for Supabase, Clerk, Gemini and OpenWeatherMap.
 
-* Farmers can buy and sell agricultural products.
-* Product listing and management.
-* Marketplace for connecting buyers and sellers.
+**1. Backend** (port 5000)
+```bash
+cd backend
+cp .env.example .env      # fill in your keys
+npm install
+npm run dev
+```
 
+**2. ML service** (port 5001)
+```bash
+cd ml-service
+python -m venv venv
+venv\Scripts\activate     # Windows   (macOS/Linux: source venv/bin/activate)
+pip install -r requirements.txt
+python app.py
+```
 
-##  Tech Stack
+**3. Frontend** (port 5173)
+```bash
+cd frontend
+cp .env.example .env      # fill in your keys
+npm install
+npm run dev
+```
 
-### Frontend
+The Supabase project needs these tables: `users`, `products`, `orders`, `cart_items`, `schemes`, `user_applied_schemes`, `store_items`.
 
-* React.js
-* Tailwind CSS
-* Axios
-* Chart.js
+## Project structure
 
-### Backend
+```
+backend/      Express API (routes/, middleware/auth.js, config/supabase.js)
+frontend/     React app (pages/, components/, contexts/, locales/)
+ml-service/   Flask API (app.py, routes/, models/, training/)
+dataset/      Soybean seed images, one folder per class
+```
 
-* Node.js
-* Express.js
+## Future work
 
-### Database
+- Retrain the seed model on a fixed 70/15/15 split and report accuracy on an untouched test set, plus on real phone photos from the field.
+- Add the crop model's training data and retrain it with real humidity values instead of a value derived from rainfall.
+- Find a fertilizer dataset with learnable labels and replace the rule-based planner with a trained model.
+- Deploy (frontend on Vercel; API and ML service on Render or Hugging Face Spaces).
+- Add tests and finish marketplace checkout and stock tracking.
 
-* MongoDB
-* Mongoose
+## Team
 
-### APIs & Services
-
-* Gemini API
-* OpenWeatherMap API
-
-### Authentication
-
-* JWT (JSON Web Token)
-* bcrypt.js
-
----
-
-
+| Member | Worked on |
+|---|---|
+| _Name_ | _e.g. ML models and ML service_ |
+| _Name_ | _e.g. Backend API and auth_ |
+| _Name_ | _e.g. Frontend and multi-language support_ |

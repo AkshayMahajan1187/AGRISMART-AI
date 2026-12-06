@@ -53,7 +53,11 @@ router.post('/', requireAuth, async (req, res) => {
 // Update a product (only if owned by the farmer)
 router.put('/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
-  const updates = req.body;
+  // Only allow editing product fields; owner and IDs cannot be changed
+  const allowed = ['product_name', 'category', 'quantity', 'price', 'location', 'description', 'image_url'];
+  const updates = Object.fromEntries(
+    Object.entries(req.body).filter(([key]) => allowed.includes(key))
+  );
 
   // Verify ownership
   const { data: existing } = await supabase

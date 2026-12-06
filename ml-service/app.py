@@ -12,7 +12,10 @@ warnings.filterwarnings('ignore')
 # Import routes
 
 from routes.seed_routes import seed_bp
-from routes.crop_routes import crop_bp  # New crop routes
+from routes.crop_routes import crop_bp
+from routes.fertilizer_routes import fertilizer_bp
+from routes.budget_routes import budget_bp
+from routes.health_routes import health_bp
 
 
 # ============================================
@@ -103,7 +106,10 @@ app.config['MODEL_PATH'] = MODEL_PATH
 # Register blueprints
 
 app.register_blueprint(seed_bp)
-app.register_blueprint(crop_bp)  # Register new crop routes
+app.register_blueprint(crop_bp)
+app.register_blueprint(fertilizer_bp)
+app.register_blueprint(budget_bp)
+app.register_blueprint(health_bp)
 
 # ============================================
 # RUN SERVER
@@ -117,9 +123,13 @@ if __name__ == "__main__":
     print("   - POST /predict                         : Single seed prediction")
     print("   - POST /predict_batch                    : Batch seed prediction")
     print("   - POST /predict_with_explanation         : Seed analysis with Grad-CAM")
-    print("   - POST /predict-crops                    : Crop recommendations (NEW)")
+    print("   - POST /predict-crops                    : Crop recommendations")
+    print("   - POST /recommend-fertilizer             : Fertilizer plan (rule-based)")
+    print("   - POST /optimize-budget                  : Fertilizer budget optimizer")
+    print("   - GET  /health                           : Health check")
 
     print("\n✅ All models loaded!")
     print("="*60 + "\n")
     
-    app.run(port=5001, debug=True)
+    debug = os.environ.get("FLASK_DEBUG") == "1"
+    app.run(port=int(os.environ.get("PORT", 5001)), debug=debug)

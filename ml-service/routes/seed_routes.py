@@ -266,6 +266,7 @@ def predict_with_explanation():
         try:
             from pytorch_grad_cam import GradCAM
             from pytorch_grad_cam.utils.image import show_cam_on_image
+            from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
             
             # Target layer for Grad-CAM
             target_layer = model.features[-1]
@@ -274,7 +275,9 @@ def predict_with_explanation():
             cam = GradCAM(model=model, target_layers=[target_layer])
             
             # Generate CAM
-            grayscale_cam = cam(input_tensor=input_tensor)[0]
+            # Explain the predicted class
+            targets = [ClassifierOutputTarget(predicted.item())]
+            grayscale_cam = cam(input_tensor=input_tensor, targets=targets)[0]
             
             # Prepare RGB image
             rgb_img = cv2.resize(np.array(image), img_size).astype(np.float32) / 255
@@ -283,7 +286,8 @@ def predict_with_explanation():
             cam_image = show_cam_on_image(rgb_img, grayscale_cam, use_rgb=True)
             
             # Encode image to base64
-            _, buffer = cv2.imencode(".jpg", cam_image)
+            # show_cam_on_image returns RGB; OpenCV expects BGR when encoding
+            _, buffer = cv2.imencode(".jpg", cv2.cvtColor(cam_image, cv2.COLOR_RGB2BGR))
             encoded = base64.b64encode(buffer).decode("utf-8")
             
         except Exception as cam_error:

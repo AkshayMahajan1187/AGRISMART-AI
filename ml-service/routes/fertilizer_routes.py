@@ -1,5 +1,4 @@
 from flask import Blueprint, request, jsonify, current_app
-import pickle
 import numpy as np
 import os
 import warnings
@@ -8,8 +7,8 @@ warnings.filterwarnings('ignore')
 # Create blueprint
 fertilizer_bp = Blueprint('fertilizer', __name__)
 
-# Load fertilizer model
-MODEL_PATH = os.path.join("models", "fertilizer_model.pkl")
+# Recommendations are rule-based: NPK deficiency vs. crop requirements, then
+# fertilizers are picked and costed within the budget.
 
 # Fertilizer recommendations mapping
 FERTILIZER_RECOMMENDATIONS = {
@@ -186,24 +185,6 @@ CROP_SPECIFIC_FERTILIZERS = {
     }
 }
 
-def load_fertilizer_model():
-    """Load the pickle model for fertilizer recommendation"""
-    try:
-        if os.path.exists(MODEL_PATH):
-            with open(MODEL_PATH, 'rb') as f:
-                model = pickle.load(f)
-            print(f"✅ Fertilizer model loaded from {MODEL_PATH}")
-            return model
-        else:
-            print(f"❌ Fertilizer model not found at {MODEL_PATH}")
-            return None
-    except Exception as e:
-        print(f"❌ Error loading fertilizer model: {e}")
-        return None
-
-# Load model at module level
-fertilizer_model = load_fertilizer_model()
-
 def calculate_npk_deficiency(soil_n, soil_p, soil_k, crop_requirements):
     """
     Calculate NPK deficiency based on crop requirements
@@ -350,21 +331,6 @@ def recommend_fertilizer():
         # Get fertilizer recommendations
         recommendations, total_cost = recommend_fertilizers(deficiency, crop, budget)
         
-        # If model is available, use it for predictions
-        model_prediction = None
-        if fertilizer_model is not None:
-            try:
-                # Prepare features for model
-                features = np.array([[nitrogen, phosphorous, potassium, 
-                                    deficiency['N'], deficiency['P'], deficiency['K']]])
-                
-                # Make prediction (assuming model returns fertilizer class)
-                prediction = fertilizer_model.predict(features)
-                model_prediction = prediction.tolist() if hasattr(prediction, 'tolist') else str(prediction)
-            except Exception as e:
-                print(f"Model prediction error: {e}")
-                model_prediction = "Model prediction failed"
-        
         # Prepare response
         response = {
             'success': True,
@@ -389,7 +355,6 @@ def recommend_fertilizer():
                 f"Top dressing: Apply {crop_advice['top_dressing'][0]} in split doses",
                 "Follow soil test recommendations for micronutrients"
             ],
-            'model_prediction': model_prediction,
             'message': f"Recommended {len(recommendations)} fertilizer types within ₹{budget} budget"
         }
         

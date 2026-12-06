@@ -5,18 +5,16 @@ import { useEffect } from "react";
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export const useSaveUser = () => {
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn, isLoaded, getToken } = useAuth();
   const { user } = useUser();
 
   useEffect(() => {
     const saveUserToDatabase = async () => {
       if (!isLoaded || !isSignedIn || !user) return;
 
-      console.log('Saving user to database...', user);
-
       try {
+        const token = await getToken();
         const userData = {
-          clerkId: user.id,
           email: user.primaryEmailAddress?.emailAddress,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -27,15 +25,14 @@ export const useSaveUser = () => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(userData)
         });
 
         const data = await response.json();
         
-        if (data.success) {
-          console.log('✅ User saved to database:', data.data);
-        } else {
+        if (!data.success) {
           console.error('❌ Failed to save user:', data.error);
         }
       } catch (error) {
@@ -44,5 +41,5 @@ export const useSaveUser = () => {
     };
 
     saveUserToDatabase();
-  }, [isLoaded, isSignedIn, user]);
+  }, [isLoaded, isSignedIn, user, getToken]);
 };

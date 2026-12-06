@@ -9,6 +9,10 @@ router.post('/', requireAuth, async (req, res) => {
   const { product_id, quantity } = req.body;
   const buyer_clerk_id = req.auth.userId;
 
+  if (!product_id || !Number.isInteger(quantity) || quantity <= 0) {
+    return res.status(400).json({ error: 'product_id and a positive whole-number quantity are required' });
+  }
+
   // 1. Check if product exists
   const { data: product, error: productError } = await supabase
     .from('products')
@@ -23,6 +27,10 @@ router.post('/', requireAuth, async (req, res) => {
   // 2. Prevent buying own product
   if (product.clerk_id === buyer_clerk_id) {
     return res.status(400).json({ error: 'You cannot buy your own product' });
+  }
+
+  if (product.quantity != null && quantity > product.quantity) {
+    return res.status(400).json({ error: `Only ${product.quantity} available` });
   }
 
   // 3. Check if buyer exists in users table (foreign key constraint)
@@ -97,7 +105,6 @@ router.get('/received', requireAuth, async (req, res) => {
   res.json({ success: true, data });
 });
 
-// Update order status (seller only) – with DEV bypass for test_user_123
 // Update order status (seller only)
 router.patch('/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
@@ -133,9 +140,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
 
   // Authorization check
   if (product.clerk_id !== req.auth.userId) {
-    return res.status(403).json({ 
-      error: `Not authorized. Product owner: ${product.clerk_id}, Your ID: ${req.auth.userId}`
-    });
+    return res.status(403).json({ error: 'Not authorized' });
   }
 
   // Update status
