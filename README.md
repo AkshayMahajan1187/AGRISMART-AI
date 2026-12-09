@@ -36,17 +36,35 @@ React (Vite) frontend
 
 | Model | Result | Notes |
 |---|---|---|
-| Seed quality (EfficientNet-B0) | **97.2% accuracy** on the 5,529-image dataset (per class: 94–99%) | Measured on the full dataset, most of which was also used for training, so this is an optimistic estimate. A clean held-out test is planned (see Future work). |
+| Seed quality (EfficientNet-B0) | **93.6% test accuracy**, macro F1 0.936, on 784 held-out images | See the section below. |
 | Crop recommendation (Gradient Boosting) | Not measured | The training and test CSVs are not in this repo yet. |
 | Fertilizer planner | Rule-based | The included `data_core.csv` could not be learned (a fresh Random Forest gets ~15% with 5-fold cross-validation, same as guessing), so the app uses agronomic rules instead of a trained model. |
 
+### How the seed model was evaluated
+
+- **Data:** 5,513 images in 5 classes. 290 byte-identical duplicates (mostly in *Intact*) were removed first, leaving 5,223 unique images.
+- **Split:** stratified 70/15/15 with a fixed seed: 3,656 train / 783 validation / 784 test. The file lists are saved in `ml-service/training/splits/`, so the test set never changes.
+- **Training:** ImageNet-pretrained EfficientNet-B0; the last feature blocks and the classifier were fine-tuned with flips, rotation and colour jitter. The best epoch was chosen on the validation set only. Reproduce with `python training/train_soyabeen.py` from `ml-service/`.
+- **Test set:** used once, at the end. Full metrics are in `ml-service/models/seed_model_metrics.json`.
+
+| Class | Precision | Recall | F1 |
+|---|---|---|---|
+| Broken | 0.977 | 0.860 | 0.915 |
+| Immature | 0.987 | 0.905 | 0.944 |
+| Intact | 0.861 | 0.993 | 0.922 |
+| Skin-damaged | 0.915 | 0.959 | 0.936 |
+| Spotted | 0.951 | 0.969 | 0.960 |
+| **Overall accuracy** | | | **0.936** |
+
+The most common mistakes are broken seeds predicted as skin-damaged (15 of 150) and immature seeds predicted as intact (14 of 169), both visually close pairs. All images come from one dataset with a uniform background, so accuracy on field photos taken with a phone is likely to be lower.
+
 ### What the seed model looks at (Grad-CAM)
 
-Each pair shows a seed and its Grad-CAM heatmap; red marks the regions that drove the prediction. Rows, top to bottom: broken, immature, intact, skin-damaged, spotted.
+Each pair shows a test-set seed and its Grad-CAM heatmap; red marks the regions that drove the prediction. Rows, top to bottom: broken, immature, intact, skin-damaged, spotted.
 
 <img src="docs/gradcam_examples.jpg" alt="Grad-CAM heatmaps on soybean seeds" width="600">
 
-The model focuses on the defect itself: the crack on broken seeds, the purple patches on spotted seeds, the wrinkled coat on skin-damaged seeds. In the one wrong prediction shown (4th row, right: skin-damaged predicted as broken), the heat sits on a patch where the coat is torn and the inside shows, which explains the mix-up.
+For damaged seeds the model focuses on the defect itself: the broken edge, the crack, the torn coat, the dark spot. For intact seeds the heat is spread out, as expected when there is no defect to point at.
 
 ## Running it locally
 
@@ -90,7 +108,7 @@ dataset/      Soybean seed images, one folder per class
 
 ## Future work
 
-- Retrain the seed model on a fixed 70/15/15 split and report accuracy on an untouched test set, plus on real phone photos from the field.
+- Test the seed model on real phone photos from the field.
 - Add the crop model's training data and retrain it with real humidity values instead of a value derived from rainfall.
 - Find a fertilizer dataset with learnable labels and replace the rule-based planner with a trained model.
 - Deploy (frontend on Vercel; API and ML service on Render or Hugging Face Spaces).

@@ -1,0 +1,149 @@
+{
+  "model": "EfficientNet-B0 (ImageNet-pretrained, fine-tuned features[6:] + head)",
+  "split": {
+    "train": 3656,
+    "val": 783,
+    "test": 784
+  },
+  "split_seed": 42,
+  "best_epoch": 5,
+  "val_accuracy": 0.9438,
+  "test_accuracy": 0.9362,
+  "test_macro_f1": 0.9355,
+  "per_class": {
+    "Broken soybeans": {
+      "precision": 0.9773,
+      "recall": 0.86,
+      "f1-score": 0.9149,
+      "support": 150.0
+    },
+    "Immature soybeans": {
+      "precision": 0.9871,
+      "recall": 0.9053,
+      "f1-score": 0.9444,
+      "support": 169.0
+    },
+    "Intact soybeans": {
+      "precision": 0.8608,
+      "recall": 0.9927,
+      "f1-score": 0.922,
+      "support": 137.0
+    },
+    "Skin-damaged soybeans": {
+      "precision": 0.9153,
+      "recall": 0.9586,
+      "f1-score": 0.9364,
+      "support": 169.0
+    },
+    "Spotted soybeans": {
+      "precision": 0.9506,
+      "recall": 0.9686,
+      "f1-score": 0.9595,
+      "support": 159.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Broken soybeans",
+      "Immature soybeans",
+      "Intact soybeans",
+      "Skin-damaged soybeans",
+      "Spotted soybeans"
+    ],
+    "matrix": [
+      [
+        129,
+        0,
+        0,
+        15,
+        6
+      ],
+      [
+        0,
+        153,
+        14,
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        136,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        6,
+        162,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        0,
+        154
+      ]
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8164,
+      "train_acc": 0.7916,
+      "val_acc": 0.825,
+      "minutes": 29.7
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6693,
+      "train_acc": 0.8734,
+      "val_acc": 0.9183,
+      "minutes": 14.2
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6164,
+      "train_acc": 0.8952,
+      "val_acc": 0.9234,
+      "minutes": 10.5
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5747,
+      "train_acc": 0.9174,
+      "val_acc": 0.9195,
+      "minutes": 12.3
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.556,
+      "train_acc": 0.9261,
+      "val_acc": 0.9438,
+      "minutes": 12.3
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5178,
+      "train_acc": 0.9437,
+      "val_acc": 0.9272,
+      "minutes": 11.4
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5082,
+      "train_acc": 0.9437,
+      "val_acc": 0.9361,
+      "minutes": 11.9
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.4823,
+      "train_acc": 0.9617,
+      "val_acc": 0.9438,
+      "minutes": 15.2
+    }
+  ]
+}
